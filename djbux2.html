@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DJ BUX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#080810;
+  --bg2:#0d0d1a;
+  --c:#00f0ff;
+  --c2:#b400ff;
+  --red:#ff1833;
+  --w:#f0f0f8;
+  --muted:#484860;
+  --line:rgba(0,240,255,.08);
+}
+html{scroll-behavior:smooth;font-size:16px}
+body{
+  background:var(--bg);
+  color:var(--w);
+  font-family:'Space Grotesk',sans-serif;
+  font-weight:300;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ─── CURSOR ─── */
+body{cursor:none}
+#cur{
+  position:fixed;width:6px;height:6px;
+  background:var(--c);
+  border-radius:50%;
+  pointer-events:none;
+  z-index:99999;
+  transition:transform .15s, opacity .15s;
+  mix-blend-mode:difference;
+}
+#cur2{
+  position:fixed;width:32px;height:32px;
+  border:1px solid rgba(0,240,255,.4);
+  border-radius:50%;
+  pointer-events:none;
+  z-index:99998;
+  transition:transform .35s cubic-bezier(.23,1,.32,1), opacity .3s;
+}
+
+/* ─── GRAIN ─── */
+#grain{
+  position:fixed;inset:0;
+  pointer-events:none;z-index:9990;
+  opacity:.025;
+}
+
+/* ─── SCANLINE ─── */
+body::after{
+  content:'';
+  position:fixed;inset:0;
+  background:repeating-linear-gradient(
+    0deg,transparent,transparent 3px,
+    rgba(0,0,0,.18) 3px,rgba(0,0,0,.18) 4px);
+  pointer-events:none;z-index:9991;
+}
+
+/* ─── NAV ─── */
+nav{
+  position:fixed;top:0;left:0;right:0;
+  z-index:1000;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 clamp(1.5rem,4vw,4rem);
+  height:56px;
+  border-bottom:1px solid var(--line);
+  background:rgba(8,8,16,.7);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+}
+.nav-logo{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.5rem;
+  letter-spacing:.12em;
+  color:var(--w);
+}
+.nav-logo em{color:var(--c);font-style:normal}
+.nav-links{
+  display:flex;gap:2.5rem;list-style:none;
+}
+.nav-links a{
+  font-family:'Space Mono',monospace;
+  font-size:.62rem;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--muted);
+  text-decoration:none;
+  transition:color .2s;
+}
+.nav-links a:hover{color:var(--c)}
+.nav-cta{
+  font-family:'Space Mono',monospace;
+  font-size:.62rem;letter-spacing:.15em;
+  text-transform:uppercase;
+  color:var(--red);
+  text-decoration:none;
+  border:1px solid rgba(255,24,51,.3);
+  padding:.45rem 1.1rem;
+  transition:all .25s;
+}
+.nav-cta:hover{
+  border-color:var(--red);
+  color:#fff;
+  background:rgba(255,24,51,.08);
+}
+.nav-hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:4px}
+.nav-hamburger span{width:20px;height:1px;background:var(--muted);display:block;transition:background .2s}
+.nav-hamburger:hover span{background:var(--c)}
+
+/* ─── HERO ─── */
+#home{
+  height:100vh;min-height:640px;
+  position:relative;
+  display:flex;flex-direction:column;
+  justify-content:flex-end;
+  padding:0 clamp(1.5rem,4vw,4rem) clamp(3rem,6vh,5rem);
+  overflow:hidden;
+}
+#hero-canvas{position:absolute;inset:0;z-index:0}
+
+.hero-hr{
+  position:absolute;top:0;left:0;right:0;bottom:0;
+  background:
+    linear-gradient(180deg,transparent 55%,rgba(8,8,16,.97) 100%),
+    radial-gradient(ellipse 60% 50% at 70% 40%,rgba(180,0,255,.07) 0%,transparent 70%),
+    radial-gradient(ellipse 40% 60% at 20% 60%,rgba(0,240,255,.04) 0%,transparent 60%);
+  z-index:1;pointer-events:none;
+}
+
+.hero-meta{
+  position:relative;z-index:2;
+  display:flex;align-items:flex-end;justify-content:space-between;
+  gap:2rem;
+}
+.hero-left{}
+.hero-eyebrow{
+  font-family:'Space Mono',monospace;
+  font-size:.58rem;letter-spacing:.35em;
+  text-transform:uppercase;
+  color:var(--c);
+  margin-bottom:1.2rem;
+  opacity:.8;
+}
+.hero-name{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(5.5rem,16vw,13rem);
+  line-height:.88;
+  letter-spacing:.04em;
+  color:var(--w);
+  position:relative;
+}
+.hero-name-shadow{
+  position:absolute;top:3px;left:3px;
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(5.5rem,16vw,13rem);
+  line-height:.88;
+  letter-spacing:.04em;
+  color:var(--c);
+  opacity:.15;
+  pointer-events:none;
+  z-index:-1;
+}
+.hero-sub{
+  font-family:'Space Mono',monospace;
+  font-size:.58rem;letter-spacing:.25em;
+  text-transform:uppercase;color:var(--muted);
+  margin-top:1.2rem;
+  line-height:2;
+}
+.hero-sub span{color:rgba(240,240,248,.35);margin:0 .5em}
+.hero-right{
+  display:flex;flex-direction:column;gap:1rem;
+  align-items:flex-end;padding-bottom:.3rem;
+  min-width:180px;
+}
+.btn-ghost{
+  font-family:'Space Mono',monospace;
+  font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;
+  padding:.7rem 1.6rem;
+  text-decoration:none;
+  border:1px solid;
+  transition:all .25s;
+  white-space:nowrap;
+  display:inline-block;
+}
+.btn-cyan{
+  color:var(--c);
+  border-color:rgba(0,240,255,.35);
+}
+.btn-cyan:hover{
+  background:rgba(0,240,255,.06);
+  border-color:var(--c);
+  box-shadow:0 0 28px rgba(0,240,255,.12);
+}
+.btn-red{
+  color:var(--red);
+  border-color:rgba(255,24,51,.3);
+}
+.btn-red:hover{
+  background:rgba(255,24,51,.06);
+  border-color:var(--red);
+  box-shadow:0 0 28px rgba(255,24,51,.12);
+}
+
+.hero-scroll{
+  position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);
+  z-index:3;
+  display:flex;flex-direction:column;align-items:center;gap:.5rem;
+}
+.scroll-dot{
+  width:5px;height:5px;border-radius:50%;
+  background:var(--c);opacity:.5;
+  animation:sd 2s ease-in-out infinite;
+}
+@keyframes sd{0%,100%{opacity:.15;transform:translateY(-4px)}50%{opacity:.6;transform:translateY(4px)}}
+.scroll-label{
+  font-family:'Space Mono',monospace;
+  font-size:.5rem;letter-spacing:.3em;
+  text-transform:uppercase;color:var(--muted);
+}
+
+/* ─── DIVIDER ─── */
+.divider{
+  width:100%;height:1px;
+  background:linear-gradient(90deg,transparent,var(--c2),transparent);
+  opacity:.15;
+}
+
+/* ─── SECTION SHELL ─── */
+.section{
+  max-width:1280px;
+  margin:0 auto;
+  padding:clamp(4rem,8vw,7rem) clamp(1.5rem,4vw,4rem);
+}
+.sec-label{
+  font-family:'Space Mono',monospace;
+  font-size:.55rem;letter-spacing:.35em;
+  text-transform:uppercase;color:var(--c);
+  margin-bottom:2.5rem;display:flex;align-items:center;gap:1rem;
+}
+.sec-label::after{
+  content:'';flex:1;height:1px;
+  background:linear-gradient(90deg,rgba(0,240,255,.2),transparent);
+  max-width:160px;
+}
+h2{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(2.2rem,5vw,4rem);
+  letter-spacing:.06em;color:var(--w);
+  line-height:1;margin-bottom:3rem;
+}
+
+/* ─── MIXES ─── */
+.sc-embed{
+  width:100%;
+  border:1px solid rgba(0,240,255,.08);
+  margin-bottom:2.5rem;
+  position:relative;
+}
+.sc-embed::before{
+  content:'';
+  position:absolute;top:-1px;left:0;width:30%;height:1px;
+  background:linear-gradient(90deg,var(--c),transparent);
+}
+.mix-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+  gap:1px;
+  border:1px solid rgba(255,255,255,.04);
+  margin-bottom:2.5rem;
+}
+.mix-card{
+  background:var(--bg2);
+  padding:1.75rem 1.5rem;
+  position:relative;
+  overflow:hidden;
+  transition:background .3s;
+  cursor:pointer;
+}
+.mix-card:hover{background:rgba(13,13,26,.95)}
+.mix-card::after{
+  content:'';
+  position:absolute;inset:0;
+  border:1px solid rgba(0,240,255,.12);
+  opacity:0;transition:opacity .25s;
+  pointer-events:none;
+}
+.mix-card:hover::after{opacity:1}
+.mix-n{
+  font-family:'Space Mono',monospace;
+  font-size:.5rem;letter-spacing:.3em;
+  color:var(--c);opacity:.5;
+  margin-bottom:.6rem;
+}
+.mix-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.5rem;letter-spacing:.05em;
+  color:var(--w);margin-bottom:.3rem;
+}
+.mix-genre{
+  font-size:.72rem;color:var(--muted);
+  letter-spacing:.05em;
+  margin-bottom:1.5rem;
+}
+.mix-waveform{
+  display:flex;align-items:flex-end;gap:2px;height:20px;
+  margin-bottom:1.2rem;opacity:.35;
+  transition:opacity .3s;
+}
+.mix-card:hover .mix-waveform{opacity:.7}
+.mix-waveform span{
+  flex:1;background:var(--c);
+  border-radius:0;
+}
+.mix-link{
+  font-family:'Space Mono',monospace;
+  font-size:.55rem;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--muted);
+  text-decoration:none;
+  transition:color .2s;
+  display:flex;align-items:center;gap:.5rem;
+}
+.mix-link:hover{color:var(--c)}
+.mix-link::before{
+  content:'▶';font-size:.5rem;
+  color:var(--c);
+}
+.sc-full{
+  display:inline-flex;align-items:center;gap:.75rem;
+  font-family:'Space Mono',monospace;
+  font-size:.6rem;letter-spacing:.15em;
+  text-transform:uppercase;
+  color:var(--muted);text-decoration:none;
+  border-bottom:1px solid rgba(255,255,255,.08);
+  padding-bottom:.4rem;
+  transition:color .2s,border-color .2s;
+}
+.sc-full:hover{color:var(--c);border-color:rgba(0,240,255,.3)}
+
+/* ─── ABOUT ─── */
+.about-layout{
+  display:grid;grid-template-columns:1fr 1fr;gap:5rem;
+  align-items:start;
+}
+.about-id{
+  border:1px solid rgba(255,255,255,.05);
+  padding:2.5rem;
+  position:relative;
+}
+.about-id::before{
+  content:'';position:absolute;
+  top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,var(--c2),var(--c));
+  opacity:.4;
+}
+.id-tag{
+  font-family:'Space Mono',monospace;
+  font-size:.5rem;letter-spacing:.25em;
+  text-transform:uppercase;color:var(--muted);
+  margin-bottom:2rem;
+}
+.id-name{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:4rem;letter-spacing:.06em;
+  color:var(--w);line-height:1;
+  margin-bottom:.2rem;
+}
+.id-cyrillic{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.2rem;letter-spacing:.2em;
+  color:var(--c);opacity:.6;
+  margin-bottom:2rem;
+}
+.id-row{
+  display:flex;justify-content:space-between;
+  border-top:1px solid rgba(255,255,255,.05);
+  padding:.75rem 0;
+}
+.id-key{
+  font-family:'Space Mono',monospace;
+  font-size:.52rem;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--muted);
+}
+.id-val{
+  font-size:.8rem;color:var(--w);
+  font-weight:400;text-align:right;
+}
+.id-val.accent{color:var(--c)}
+.about-text{}
+.about-p{
+  font-size:1rem;line-height:1.85;
+  color:rgba(240,240,248,.55);
+  margin-bottom:1.5rem;
+}
+.about-p strong{color:var(--w);font-weight:500}
+.genre-list{
+  display:flex;flex-wrap:wrap;gap:.5rem;
+  margin-top:2rem;
+}
+.genre-tag{
+  font-family:'Space Mono',monospace;
+  font-size:.52rem;letter-spacing:.12em;
+  text-transform:uppercase;
+  color:var(--muted);
+  border:1px solid rgba(255,255,255,.07);
+  padding:.35rem .75rem;
+  transition:all .2s;
+  cursor:default;
+}
+.genre-tag:hover{
+  color:var(--c);
+  border-color:rgba(0,240,255,.25);
+}
+
+/* ─── GALLERY ─── */
+.gallery-grid{
+  display:grid;
+  grid-template-columns:2fr 1fr;
+  grid-template-rows:auto auto;
+  gap:1px;
+  background:rgba(255,255,255,.03);
+}
+.gal-item{
+  background:var(--bg2);
+  position:relative;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+  transition:background .3s;
+}
+.gal-item:nth-child(1){grid-row:span 2;aspect-ratio:unset;min-height:420px}
+.gal-item:nth-child(2),.gal-item:nth-child(3),.gal-item:nth-child(4),.gal-item:nth-child(5){min-height:200px}
+.gal-inner{
+  display:flex;flex-direction:column;align-items:center;gap:.5rem;
+  opacity:.2;transition:opacity .3s;
+}
+.gal-item:hover .gal-inner{opacity:.45}
+.gal-icon{
+  width:28px;height:28px;
+  border:1px solid var(--muted);
+  display:flex;align-items:center;justify-content:center;
+}
+.gal-icon::after{
+  content:'＋';color:var(--muted);font-size:.7rem;
+}
+.gal-lbl{
+  font-family:'Space Mono',monospace;
+  font-size:.48rem;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--muted);
+}
+.gal-overlay{
+  position:absolute;inset:0;
+  border:1px solid rgba(0,240,255,.0);
+  transition:border-color .3s;
+  pointer-events:none;
+}
+.gal-item:hover .gal-overlay{border-color:rgba(0,240,255,.12)}
+
+/* ─── BOOKING ─── */
+.booking-layout{
+  display:grid;grid-template-columns:1fr 1fr;gap:5rem;
+  align-items:start;
+}
+.booking-intro{
+  font-size:1rem;line-height:1.85;
+  color:rgba(240,240,248,.5);
+  margin-bottom:2.5rem;
+}
+.booking-meta{margin-bottom:2.5rem}
+.bm-row{
+  display:flex;justify-content:space-between;align-items:center;
+  border-bottom:1px solid rgba(255,255,255,.05);
+  padding:.85rem 0;
+}
+.bm-k{
+  font-family:'Space Mono',monospace;
+  font-size:.52rem;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--muted);
+}
+.bm-v{font-size:.85rem;color:var(--w);font-weight:400}
+.bm-v a{color:var(--c);text-decoration:none}
+
+.form{display:flex;flex-direction:column;gap:1px;background:rgba(255,255,255,.03)}
+.fg{display:flex;flex-direction:column;background:var(--bg2);padding:1.2rem 1.5rem}
+.fg label{
+  font-family:'Space Mono',monospace;
+  font-size:.5rem;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--muted);
+  margin-bottom:.6rem;
+}
+.fg input,.fg textarea,.fg select{
+  background:transparent;
+  border:none;
+  color:var(--w);
+  font-family:'Space Grotesk',sans-serif;
+  font-size:.9rem;font-weight:300;
+  outline:none;
+  resize:none;
+  -webkit-appearance:none;
+  width:100%;
+}
+.fg select option{background:var(--bg2)}
+.fg textarea{min-height:80px}
+.btn-submit{
+  font-family:'Space Mono',monospace;
+  font-size:.62rem;letter-spacing:.2em;
+  text-transform:uppercase;
+  padding:1.2rem;
+  background:transparent;
+  border:1px solid rgba(0,240,255,.25);
+  color:var(--c);
+  cursor:pointer;
+  transition:all .25s;
+}
+.btn-submit:hover{
+  background:rgba(0,240,255,.05);
+  border-color:var(--c);
+  box-shadow:0 0 30px rgba(0,240,255,.08);
+}
+
+/* ─── FOOTER ─── */
+footer{
+  border-top:1px solid rgba(255,255,255,.04);
+  padding:3rem clamp(1.5rem,4vw,4rem);
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:1.5rem;
+  max-width:100%;
+}
+.f-logo{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.3rem;letter-spacing:.12em;
+  color:var(--muted);
+}
+.f-links{
+  display:flex;gap:2rem;list-style:none;
+}
+.f-links a{
+  font-family:'Space Mono',monospace;
+  font-size:.5rem;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--muted);
+  text-decoration:none;transition:color .2s;
+}
+.f-links a:hover{color:var(--c)}
+.f-social{display:flex;gap:.75rem}
+.f-soc{
+  width:34px;height:34px;
+  border:1px solid rgba(255,255,255,.07);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--muted);text-decoration:none;
+  font-size:.75rem;
+  transition:all .2s;
+}
+.f-soc:hover{border-color:rgba(0,240,255,.3);color:var(--c)}
+.f-copy{
+  width:100%;
+  font-family:'Space Mono',monospace;
+  font-size:.48rem;letter-spacing:.2em;
+  text-transform:uppercase;color:rgba(72,72,96,.5);
+  text-align:center;padding-top:1.5rem;
+  border-top:1px solid rgba(255,255,255,.03);
+}
+
+/* ─── HOVER LINE ─── */
+.hover-line{
+  position:fixed;top:0;bottom:0;
+  width:1px;background:rgba(0,240,255,.06);
+  pointer-events:none;z-index:9000;
+  transition:left .08s linear;
+}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:900px){
+  .nav-links{display:none}
+  .nav-cta{display:none}
+  .nav-hamburger{display:flex}
+  .about-layout,.booking-layout{grid-template-columns:1fr;gap:2.5rem}
+  .hero-meta{flex-direction:column;align-items:flex-start;gap:1.5rem}
+  .hero-right{align-items:flex-start;flex-direction:row}
+  .gallery-grid{grid-template-columns:1fr}
+  .gal-item:nth-child(1){grid-row:span 1}
+  footer{justify-content:center;text-align:center}
+  .f-links{flex-wrap:wrap;justify-content:center;gap:1rem}
+}
+@media(max-width:500px){
+  .hero-right{flex-direction:column}
+  h2{font-size:2.2rem}
+}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cur"></div>
+<div id="cur2"></div>
+
+<!-- HOVER LINE -->
+<div class="hover-line" id="hline"></div>
+
+<!-- GRAIN SVG -->
+<svg id="grain" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none">
+<filter id="gf"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="4" stitchTiles="stitch"/></filter>
+<rect width="100%" height="100%" filter="url(#gf)"/>
+</svg>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">DJ&nbsp;<em>BUX</em></div>
+  <ul class="nav-links">
+    <li><a href="#home">Home</a></li>
+    <li><a href="#mixes">Mixes</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#contact">Booking</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">Book</a>
+  <div class="nav-hamburger"><span></span><span></span><span></span></div>
+</nav>
+
+<!-- HERO -->
+<section id="home">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-hr"></div>
+
+  <div class="hero-meta">
+    <div class="hero-left">
+      <div class="hero-eyebrow">// Serbian underground selector</div>
+      <div class="hero-name">
+        BUX
+        <div class="hero-name-shadow" aria-hidden="true">BUX</div>
+      </div>
+      <div class="hero-sub">
+        Techno<span>·</span>Afro House<span>·</span>Schranz<span>·</span>Hard Techno<span>·</span>Psy Trance<span>·</span>Goa<span>·</span>Dark Trance
+      </div>
+    </div>
+    <div class="hero-right">
+      <a href="#mixes" class="btn-ghost btn-cyan">▶ Listen</a>
+      <a href="#contact" class="btn-ghost btn-red">Book</a>
+    </div>
+  </div>
+
+  <div class="hero-scroll">
+    <div class="scroll-dot"></div>
+    <div class="scroll-label">Scroll</div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- MIXES -->
+<div id="mixes">
+<div class="section">
+  <div class="sec-label">01 — Mixes</div>
+  <h2>Selected Works</h2>
+
+  <div class="sc-embed">
+    <iframe width="100%" height="148" scrolling="no" frameborder="no" allow="autoplay"
+      src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/bux-srb&color=%2300f0ff&auto_play=false&hide_related=false&show_comments=false&show_user=true&show_reposts=false&show_teaser=false">
+    </iframe>
+  </div>
+
+  <div class="mix-grid">
+    <div class="mix-card">
+      <div class="mix-n">MIX · 001</div>
+      <div class="mix-title">Dark Descent</div>
+      <div class="mix-genre">Hard Techno / Schranz</div>
+      <div class="mix-waveform" id="wv1"></div>
+      <a href="https://soundcloud.com/bux-srb" target="_blank" class="mix-link">Play on SoundCloud</a>
+    </div>
+    <div class="mix-card">
+      <div class="mix-n">MIX · 002</div>
+      <div class="mix-title">Afro Ritual</div>
+      <div class="mix-genre">Afro House / Rolling Techno</div>
+      <div class="mix-waveform" id="wv2"></div>
+      <a href="https://soundcloud.com/bux-srb" target="_blank" class="mix-link">Play on SoundCloud</a>
+    </div>
+    <div class="mix-card">
+      <div class="mix-n">MIX · 003</div>
+      <div class="mix-title">Psychedelic Void</div>
+      <div class="mix-genre">Psy Trance / Dark Goa</div>
+      <div class="mix-waveform" id="wv3"></div>
+      <a href="https://soundcloud.com/bux-srb" target="_blank" class="mix-link">Play on SoundCloud</a>
+    </div>
+    <div class="mix-card">
+      <div class="mix-n">MIX · 004</div>
+      <div class="mix-title">Underground Signal</div>
+      <div class="mix-genre">Dark Trance / Industrial</div>
+      <div class="mix-waveform" id="wv4"></div>
+      <a href="https://soundcloud.com/bux-srb" target="_blank" class="mix-link">Play on SoundCloud</a>
+    </div>
+  </div>
+
+  <a href="https://soundcloud.com/bux-srb" target="_blank" class="sc-full">
+    View all mixes on SoundCloud →
+  </a>
+</div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ABOUT -->
+<div id="about">
+<div class="section">
+  <div class="sec-label">02 — About</div>
+  <h2>Profile</h2>
+
+  <div class="about-layout">
+    <div class="about-id">
+      <div class="id-tag">// Identity Record</div>
+      <div class="id-name">BUX</div>
+      <div class="id-cyrillic">DJ ВУХ</div>
+      <div class="id-row"><span class="id-key">Origin</span><span class="id-val">Šabac, Serbia</span></div>
+      <div class="id-row"><span class="id-key">Role</span><span class="id-val">DJ / Selector</span></div>
+      <div class="id-row"><span class="id-key">Setup</span><span class="id-val">Rekordbox</span></div>
+      <div class="id-row"><span class="id-key">Controller</span><span class="id-val accent">Mouse + Keyboard</span></div>
+      <div class="id-row"><span class="id-key">Scene</span><span class="id-val">Underground</span></div>
+      <div class="id-row"><span class="id-key">SoundCloud</span><span class="id-val accent">soundcloud.com/bux-srb</span></div>
+    </div>
+
+    <div class="about-text">
+      <p class="about-p">
+        <strong>DJ BUX</strong> is a young Serbian selector operating at the intersection of multiple underground currents — drawing from the hypnotic pulse of techno, the organic sway of afro house, and the relentless forward motion of hard techno and schranz.
+      </p>
+      <p class="about-p">
+        Working entirely on <strong>Rekordbox with mouse and keyboard</strong>, BUX has built a technique that's entirely his own. The setup is unorthodox. The selection is not.
+      </p>
+      <p class="about-p">
+        Each set travels across genre boundaries — from rolling techno and afro grooves into full-on schranz, psytrance, dark goa and hard trance. The common thread: <strong>underground energy from Serbia</strong>, unfiltered.
+      </p>
+      <div class="genre-list">
+        <span class="genre-tag">Techno</span>
+        <span class="genre-tag">Afro House</span>
+        <span class="genre-tag">Schranz</span>
+        <span class="genre-tag">Hard Techno</span>
+        <span class="genre-tag">Psy Trance</span>
+        <span class="genre-tag">Dark Goa</span>
+        <span class="genre-tag">Dark Trance</span>
+        <span class="genre-tag">Industrial</span>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="divider"></div>
+
+<!-- GALLERY -->
+<div id="gallery">
+<div class="section">
+  <div class="sec-label">03 — Gallery</div>
+  <h2>Archive</h2>
+
+  <div class="gallery-grid">
+    <div class="gal-item">
+      <div class="gal-inner">
+        <div class="gal-icon"></div>
+        <div class="gal-lbl">Main Stage</div>
+      </div>
+      <div class="gal-overlay"></div>
+    </div>
+    <div class="gal-item">
+      <div class="gal-inner">
+        <div class="gal-icon"></div>
+        <div class="gal-lbl">Booth</div>
+      </div>
+      <div class="gal-overlay"></div>
+    </div>
+    <div class="gal-item">
+      <div class="gal-inner">
+        <div class="gal-icon"></div>
+        <div class="gal-lbl">Crowd</div>
+      </div>
+      <div class="gal-overlay"></div>
+    </div>
+    <div class="gal-item">
+      <div class="gal-inner">
+        <div class="gal-icon"></div>
+        <div class="gal-lbl">Lights</div>
+      </div>
+      <div class="gal-overlay"></div>
+    </div>
+    <div class="gal-item">
+      <div class="gal-inner">
+        <div class="gal-icon"></div>
+        <div class="gal-lbl">Festival</div>
+      </div>
+      <div class="gal-overlay"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="divider"></div>
+
+<!-- BOOKING -->
+<div id="contact">
+<div class="section">
+  <div class="sec-label">04 — Contact</div>
+  <h2>Booking</h2>
+
+  <div class="booking-layout">
+    <div>
+      <p class="booking-intro">Available for club nights, underground events, festivals, and private bookings. Expect an uncompromising set that moves across the full underground spectrum.</p>
+      <div class="booking-meta">
+        <div class="bm-row"><span class="bm-k">Location</span><span class="bm-v">Šabac, Serbia</span></div>
+        <div class="bm-row"><span class="bm-k">Travel</span><span class="bm-v">Serbia & Region</span></div>
+        <div class="bm-row"><span class="bm-k">Setup</span><span class="bm-v">Rekordbox · M+KB</span></div>
+        <div class="bm-row"><span class="bm-k">SoundCloud</span><span class="bm-v"><a href="https://soundcloud.com/bux-srb" target="_blank">soundcloud.com/bux-srb</a></span></div>
+      </div>
+      <a href="https://soundcloud.com/bux-srb" target="_blank" class="sc-full">Listen before you book →</a>
+    </div>
+
+    <div>
+      <div class="form">
+        <div class="fg">
+          <label>Name / Venue</label>
+          <input type="text" placeholder="Your name or venue">
+        </div>
+        <div class="fg">
+          <label>Email</label>
+          <input type="email" placeholder="booking@venue.com">
+        </div>
+        <div class="fg">
+          <label>Event Type</label>
+          <select>
+            <option value="">Select…</option>
+            <option>Club Night</option>
+            <option>Underground Event</option>
+            <option>Festival</option>
+            <option>Private</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>Date</label>
+          <input type="date">
+        </div>
+        <div class="fg">
+          <label>Message</label>
+          <textarea placeholder="Event details, location, expected attendance…"></textarea>
+        </div>
+        <button class="btn-submit" onclick="this.textContent='Request sent.';this.style.color='var(--c)';this.disabled=true">
+          Send booking request →
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="f-logo">DJ BUX</div>
+  <ul class="f-links">
+    <li><a href="#home">Home</a></li>
+    <li><a href="#mixes">Mixes</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#contact">Booking</a></li>
+  </ul>
+  <div class="f-social">
+    <a href="https://soundcloud.com/bux-srb" target="_blank" class="f-soc" title="SoundCloud">SC</a>
+    <a href="#" class="f-soc" title="Instagram">IG</a>
+  </div>
+  <div class="f-copy">© 2025 DJ BUX / DJ ВУХ — Serbia — Made with underground fire 🔥</div>
+</footer>
+
+<script>
+// ─── CURSOR
+(function(){
+  const c=document.getElementById('cur'),c2=document.getElementById('cur2');
+  let mx=0,my=0,cx=0,cy=0;
+  document.addEventListener('mousemove',e=>{
+    mx=e.clientX;my=e.clientY;
+    c.style.left=mx-3+'px';c.style.top=my-3+'px';
+    document.getElementById('hline').style.left=mx+'px';
+  });
+  function lerp(a,b,t){return a+(b-a)*t}
+  function loop(){
+    cx=lerp(cx,mx,.12);cy=lerp(cy,my,.12);
+    c2.style.left=cx-16+'px';c2.style.top=cy-16+'px';
+    requestAnimationFrame(loop);
+  }
+  loop();
+  document.querySelectorAll('a,button,.mix-card').forEach(el=>{
+    el.addEventListener('mouseenter',()=>{c2.style.transform='scale(2)';c2.style.opacity='.4';c.style.opacity='0'});
+    el.addEventListener('mouseleave',()=>{c2.style.transform='scale(1)';c2.style.opacity='1';c.style.opacity='1'});
+  });
+})();
+
+// ─── HERO CANVAS — minimal floating particles
+(function(){
+  const cv=document.getElementById('hero-canvas');
+  const ctx=cv.getContext('2d');
+  let W,H,pts=[];
+  function resize(){W=cv.width=cv.offsetWidth;H=cv.height=cv.offsetHeight;init()}
+  function init(){
+    pts=[];
+    const n=Math.floor(W*H/18000);
+    for(let i=0;i<n;i++)pts.push({
+      x:Math.random()*W,y:Math.random()*H,
+      vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25-.1,
+      a:Math.random()*.4+.05,
+      r:Math.random()*1.2+.3,
+      t:Math.floor(Math.random()*3)
+    });
+  }
+  const cols=['#00f0ff','#b400ff','#ff1833'];
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    // connections
+    for(let i=0;i<pts.length;i++){
+      for(let j=i+1;j<pts.length;j++){
+        const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y;
+        const d=Math.sqrt(dx*dx+dy*dy);
+        if(d<100){
+          ctx.save();
+          ctx.globalAlpha=(1-d/100)*.04;
+          ctx.strokeStyle=cols[0];
+          ctx.lineWidth=.5;
+          ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);ctx.stroke();
+          ctx.restore();
+        }
+      }
+    }
+    pts.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.y<-10)p.y=H+10;
+      if(p.x<-10)p.x=W+10;
+      if(p.x>W+10)p.x=-10;
+      ctx.save();
+      ctx.globalAlpha=p.a;
+      ctx.fillStyle=cols[p.t];
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();
+      ctx.restore();
+    });
+    requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize',resize);
+  resize();draw();
+})();
+
+// ─── WAVEFORM BARS (static decorative)
+(function(){
+  const heights=[
+    [40,70,55,85,60,45,90,50,65,75,35,80,50,70,45,88,60,40,72,55],
+    [60,80,45,70,90,50,65,75,40,85,55,70,45,80,60,35,75,90,50,65],
+    [50,65,80,40,75,90,55,70,45,85,60,50,80,65,40,75,55,90,45,70],
+    [75,45,90,60,70,50,85,40,65,80,55,70,45,90,60,40,75,55,80,65]
+  ];
+  for(let i=1;i<=4;i++){
+    const el=document.getElementById('wv'+i);
+    if(!el)continue;
+    heights[i-1].forEach(h=>{
+      const s=document.createElement('span');
+      s.style.height=h+'%';
+      el.appendChild(s);
+    });
+  }
+})();
+
+// ─── SMOOTH NAV
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',e=>{
+    const t=document.querySelector(a.getAttribute('href'));
+    if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth'})}
+  });
+});
+</script>
+</body>
+</html>
